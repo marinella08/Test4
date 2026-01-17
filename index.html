@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ext_is_panel</title>
+
+<style>
+  :root{
+    --bg:#2a66b7;
+    --bg2:#2f6fc3;
+    --line2:rgba(0,0,0,.20);
+    --text:#eaf2ff;
+    --muted:rgba(234,242,255,.75);
+    --yellow:#f3c128;
+    --yellow2:#e9b71e;
+
+    --panel-blue:#2f74be;
+    --panel-blue2:#2a67ad;
+
+    --card:#f3f6fb;
+    --card-border:#d3dbe8;
+    --ink:#183a5a;
+    --ink2:#2b4f73;
+
+    --info-blue:#1b72c8;
+
+    --btn-blue:#1a66b4;
+    --btn-blue2:#0f549b;
+    --btn-orange:#f08b2c;
+    --btn-orange2:#d86f12;
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    color: var(--text);
+  }
+
+  .page{ display:none; min-height:100vh; }
+  .page.active{ display:block; }
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    height:48px;
+    display:flex;
+    align-items:center;
+    padding:0 16px;
+    background: linear-gradient(180deg, #1f5fb0 0%, #1b529b 100%);
+    border-bottom:1px solid var(--line2);
+  }
+  .brand{ font-weight:700; font-size:14px; letter-spacing:.2px; }
+  .brand .light{ font-weight:600; opacity:.95; }
+  .spacer{ flex:1; }
+  .gear{
+    width:28px;height:28px;border-radius:6px;
+    display:grid;place-items:center;
+    border:1px solid rgba(255,255,255,.25);
+    opacity:.9;
+    user-select:none;
+  }
+
+  /* ===== PAGE 1 ===== */
+  .tabs{
+    display:flex;
+    gap:10px;
+    padding:10px 14px 6px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    background: linear-gradient(180deg, var(--yellow) 0%, var(--yellow2) 100%);
+    color:#123;
+    border:1px solid rgba(0,0,0,.18);
+    padding:7px 14px;
+    border-radius:4px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow: 0 1px 0 rgba(255,255,255,.25) inset;
+    white-space:nowrap;
+  }
+
+  .filters{ padding:6px 14px 10px; }
+  .filters-row{
+    display:grid;
+    grid-template-columns: 220px 220px 220px 260px;
+    gap:10px;
+    max-width: 1040px;
+  }
+  .f{
+    height:34px;
+    border-radius:4px;
+    border:1px solid rgba(255,255,255,.22);
+    background: rgba(0,0,0,.08);
+    padding:0 10px;
+    color: var(--text);
+    outline:none;
+    font-size:13px;
+  }
+  .f::placeholder{ color: rgba(234,242,255,.7); }
+
+  .table-wrap{ padding: 8px 14px 18px; }
+  table.grid{
+    width:100%;
+    border-collapse:collapse;
+    background: rgba(0,0,0,.08);
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .grid thead th{
+    height:32px;
+    font-size:12px;
+    font-weight:700;
+    color:rgba(255,255,255,.95);
+    background: rgba(0,0,0,.14);
+    border-right:1px solid rgba(255,255,255,.14);
+    border-bottom:1px solid rgba(255,255,255,.18);
+    text-align:left;
+    padding:0 10px;
+    white-space:nowrap;
+  }
+  .grid tbody td{
+    height:30px;
+    border-right:1px solid rgba(255,255,255,.10);
+    border-bottom:1px solid rgba(255,255,255,.10);
+    padding:0;
+  }
+  .cell{
+    width:100%;
+    height:30px;
+    border:0;
+    outline:none;
+    background: transparent;
+    color: var(--text);
+    padding:0 8px;
+    font-size:12.5px;
+  }
+
+  /* ===== PAGE 2/3 PANEL ===== */
+  .panel{
+    max-width: 1180px;
+    margin: 18px auto;
+    border-radius: 8px;
+    overflow:hidden;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.10);
+    box-shadow: 0 10px 28px rgba(0,0,0,.28);
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    background: linear-gradient(180deg, var(--panel-blue) 0%, var(--panel-blue2) 100%);
+    border-bottom: 1px solid rgba(0,0,0,.15);
+    color:#fff;
+  }
+  .close{
+    width:32px;height:32px;border-radius:6px;
+    border:1px solid rgba(255,255,255,.35);
+    display:grid;place-items:center;
+    cursor:pointer;
+    font-weight:900;
+    user-select:none;
+    font-size:18px;
+  }
+  .panel-title{ font-weight:800; font-size:20px; letter-spacing:.2px; }
+
+  .panel-body{
+    background: #eaf0fa;
+    color: var(--ink);
+    padding: 14px;
+  }
+
+  .lookup{
+    display:flex;
+    align-items:center;
+gap:10px;
+    margin: 4px 0 12px;
+    flex-wrap:wrap;
+  }
+  .phone{
+    width:260px;
+    height:38px;
+    border-radius:6px;
+    border:1px solid var(--card-border);
+    background: #fff;
+    color: var(--ink);
+    padding:0 12px;
+    outline:none;
+    font-size:14px;
+  }
+  .btn-check{
+    height:38px;
+    padding:0 18px;
+    border-radius:6px;
+    border:1px solid rgba(0,0,0,.18);
+    background: linear-gradient(180deg, var(--yellow) 0%, var(--yellow2) 100%);
+    font-weight:900;
+    cursor:pointer;
+  }
+  .hidden{ display:none !important; }
+
+  .top-info-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items:center;
+    padding: 8px 4px 12px;
+  }
+  .data-line{ font-size:15px; color: var(--ink2); }
+  .data-line b{ color: var(--ink); }
+
+  .center-block{ text-align:center; color: var(--ink2); }
+  .center-block .h{ font-weight:800; color: var(--ink); margin-bottom:2px; }
+
+  .services-card{
+    border:1px solid var(--card-border);
+    background: var(--card);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .services-head{
+    display:grid;
+    grid-template-columns: 1fr 140px;
+    background: #b7c7dc;
+    color:#1d3b5c;
+    font-weight:800;
+    padding:10px 12px;
+    font-size:15px;
+  }
+  .service-row{
+    display:grid;
+    grid-template-columns: 1fr 140px;
+    align-items:center;
+    gap:10px;
+    padding: 12px;
+    border-top:1px solid rgba(0,0,0,.08);
+    background: rgba(255,255,255,.75);
+  }
+  .svc-left{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .svc-name{
+    font-size:16px;
+    color:#214a73;
+    font-weight:700;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .svc-price{
+    text-align:left;
+    font-size:18px;
+    color:#2a5c8f;
+    white-space:nowrap;
+  }
+
+  .info-btn{
+    flex:0 0 auto;
+    width:22px;height:22px;
+    border-radius:999px;
+    border:0;
+    background: var(--info-blue);
+    color:#fff;
+    font-weight:900;
+    cursor:pointer;
+    line-height:22px;
+    display:grid;
+    place-items:center;
+    padding:0;
+  }
+  .info-btn:active{ transform: translateY(1px); }
+
+  /* After verify */
+  .placeBlock{ display:none; margin-top: 14px; }
+  .placeBlock.show{ display:block; }
+
+  .place-title{
+    text-align:center;
+    margin: 12px 0 8px;
+    font-weight:800;
+    color:#2b4f73;
+  }
+  .place-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 6px 2px 2px;
+  }
+  .field{
+    border:1px solid var(--card-border);
+    background:#fff;
+    border-radius:10px;
+    padding:10px 12px;
+    position:relative;
+    box-shadow: 0 8px 16px rgba(0,0,0,.06);
+  }
+  .label{
+    position:absolute;
+    top:-10px; left:10px;
+    background:#eaf0fa;
+    padding:0 6px;
+    font-size:12px;
+    font-weight:700;
+    color:#4b6b8b;
+  }
+  .field input{
+    width:100%;
+    border:0;
+    outline:none;
+    font-size:16px;
+    color:#1d3b5c;
+    padding:6px 0;
+    background:transparent;
+  }
+  .field input::placeholder{ color:#6b88a5; }
+
+  /* Submit button (Оформити) */
+  .submitRow{
+    display:none;
+    margin-top: 14px;
+    justify-content:flex-end;
+  }
+  .submitRow.show{ display:flex; }
+  .btn-submit{
+    min-width: 170px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,.12);
+    background: linear-gradient(180deg, var(--btn-blue) 0%, var(--btn-blue2) 100%);
+    color:#fff;
+    font-weight:900;
+    cursor:pointer;
+    font-size:18px;
+    box-shadow: 0 2px 0 rgba(255,255,255,.15) inset;
+  }
+  .btn-submit:active{ transform: translateY(1px); }
+
+  /* ===== PAGE 3 (order summary) ===== */
+  .orderHeader{
+    text-align:center;
+    font-weight:900;
+    color:#2b4f73;
+    margin: 10px 0 6px;
+  }
+  .orderText{
+    text-align:center;
+    color:#2b4f73;
+    line-height:1.55;
+    font-size:16px;
+    padding: 0 10px;
+  }
+  .orderText b{ color:#1b4d7a; }
+
+  .divider{
+    height:1px;
+    background: rgba(0,0,0,.10);
+    margin: 12px 0;
+  }
+
+  .orderServiceRow{
+    display:grid;
+    grid-template-columns: 1fr 140px;
+    align-items:center;
+    gap:10px;
+padding: 12px;
+    border:1px solid rgba(0,0,0,.08);
+    border-radius: 10px;
+    background: rgba(255,255,255,.75);
+    margin: 10px 0;
+  }
+
+  .actionsRow{
+    display:flex;
+    gap: 14px;
+    justify-content:center;
+    margin-top: 12px;
+    flex-wrap:wrap;
+  }
+  .btn-action{
+    height:44px;
+    padding:0 18px;
+    border-radius:10px;
+    border:1px solid rgba(0,0,0,.12);
+    font-weight:900;
+    cursor:pointer;
+    color:#fff;
+    font-size:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    user-select:none;
+  }
+  .btn-sms{
+    background: linear-gradient(180deg, var(--btn-blue) 0%, var(--btn-blue2) 100%);
+  }
+  .btn-cancel{
+    background: linear-gradient(180deg, var(--btn-orange) 0%, var(--btn-orange2) 100%);
+  }
+
+  /* ===== MODAL (Word-like: one document, scroll down) ===== */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    background: rgba(0,0,0,.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding: 18px;
+    z-index: 9999;
+  }
+  .modal-backdrop.open{ display:flex; }
+
+  .modal{
+    width: min(1200px, 96vw);
+    height: min(760px, 88vh);
+    background: #eef2f8;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    overflow:hidden;
+    border: 1px solid rgba(0,0,0,.10);
+    display:flex;
+    flex-direction:column;
+  }
+  .modal-top{
+    height: 56px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    background: #e6edf7;
+    border-bottom: 1px solid rgba(0,0,0,.10);
+    color:#2b4f73;
+    font-weight:900;
+  }
+  .modal-close{
+    position:absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width:34px;height:34px;
+    border-radius:10px;
+    border:1px solid rgba(0,0,0,.12);
+    background:#fff;
+    cursor:pointer;
+    font-weight:900;
+    color:#2b4f73;
+    display:grid;
+    place-items:center;
+  }
+  .modal-body{
+    padding: 18px 22px;
+    overflow:auto;
+    color:#173553;
+    line-height:1.6;
+    font-size:14px;
+    background: #f2f6fb;
+  }
+  .modal-body h2{
+    margin: 0 0 10px;
+    font-size:16px;
+    color:#1b4d7a;
+  }
+  .modal-body h3{
+    margin: 18px 0 8px;
+    text-align:center;
+    color:#2b4f73;
+  }
+  .modal-body p{ margin:10px 0; }
+  .modal-body ul{ margin: 10px 0 0 20px; }
+  .modal-body li{ margin: 8px 0; }
+
+  @media (max-width: 980px){
+    .filters-row{ grid-template-columns: 1fr 1fr; max-width:none; }
+    .place-grid{ grid-template-columns: 1fr; }
+    .services-head, .service-row{ grid-template-columns: 1fr; }
+    .svc-price{ text-align:right; }
+    .orderServiceRow{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<section id="page1" class="page active">
+  <div class="topbar">
+    <div class="brand">Synevo <span class="light">Customers Support</span></div>
+    <div class="spacer"></div>
+    <div class="gear">⚙</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab">Запис на спермограму</button>
+    <button class="tab">Оформлення замовлення</button>
+    <button class="tab">Лікарські консультації</button>
+  </div>
+
+  <div class="filters">
+    <div class="filters-row">
+      <input class="f" type="text" placeholder="Телефон" />
+      <input class="f" type="text" placeholder="Номер замовлення" />
+      <input class="f" type="text" placeholder="Штрих-код" />
+      <input id="refInput" class="f" type="text" inputmode="numeric" placeholder="Номер направлення" />
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Дата замовлення</th>
+          <th>Код</th>
+          <th>ШК</th>
+          <th>Статус</th>
+          <th>Клієнт</th>
+          <th>ДН</th>
+          <th>Email</th>
+          <th>Сума</th>
+          <th>Послуги</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2 ==================== -->
+<section id="page2" class="page">
+  <div class="topbar">
+    <div class="brand">Synevo <span class="light">Customers Support</span></div>
+<div class="spacer"></div>
+    <div class="gear">⚙</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div id="btnBack2" class="close" title="Назад">×</div>
+      <div class="panel-title">Оформлення направлення НСЗУ</div>
+    </div>
+
+    <div class="panel-body">
+
+      <div id="lookupBlock" class="lookup">
+        <input id="phoneInput" class="phone" type="text" inputmode="numeric" placeholder="Телефон" />
+        <button class="btn-check" id="btnCheck">Перевірити</button>
+      </div>
+
+      <div class="top-info-row">
+        <div class="data-line">
+          <b>Данні направлення:</b>
+          <span id="patientLine">Леонід Васильович Головач, дата народження: 02.08.1954, стать: Чоловіча</span>
+        </div>
+        <div class="center-block">
+          <div class="h">Направлення</div>
+          <div style="font-weight:700;">Доступні для замовлення послуги</div>
+        </div>
+      </div>
+
+      <div class="services-card">
+        <div class="services-head">
+          <div>Послуга</div>
+          <div style="text-align:left;">Ціна</div>
+        </div>
+
+        <div class="service-row">
+          <div class="svc-left">
+            <div class="svc-name">Д 1080. Глікований гемоглобін (HbA1c)</div>
+            <button class="info-btn" data-modal="hba1c" aria-label="Інформація">і</button>
+          </div>
+          <div class="svc-price">380 грн.</div>
+        </div>
+
+        <div class="service-row">
+          <div class="svc-left">
+            <div class="svc-name">Д 6001. Взяття крові одноразовими системами</div>
+            <button class="info-btn" data-modal="blood" aria-label="Інформація">і</button>
+          </div>
+          <div class="svc-price">90 грн.</div>
+        </div>
+      </div>
+
+      <div id="placeBlock" class="placeBlock">
+        <div class="place-title">Місто та дата візиту</div>
+
+        <div class="place-grid">
+          <div class="field">
+            <div class="label">Місто</div>
+            <input id="cityInput" list="uaCities" placeholder="Почніть вводити..." />
+            <datalist id="uaCities">
+              <option value="Київ"></option>
+              <option value="Харків"></option>
+              <option value="Одеса"></option>
+              <option value="Дніпро"></option>
+              <option value="Львів"></option>
+              <option value="Запоріжжя"></option>
+              <option value="Миколаїв"></option>
+              <option value="Вінниця"></option>
+              <option value="Полтава"></option>
+              <option value="Чернігів"></option>
+              <option value="Черкаси"></option>
+              <option value="Житомир"></option>
+              <option value="Суми"></option>
+              <option value="Рівне"></option>
+              <option value="Івано-Франківськ"></option>
+              <option value="Тернопіль"></option>
+              <option value="Луцьк"></option>
+              <option value="Ужгород"></option>
+              <option value="Кропивницький"></option>
+              <option value="Кременчук"></option>
+              <option value="Ковель"></option>
+              <option value="Конотоп"></option>
+              <option value="Коростень"></option>
+              <option value="Калуш"></option>
+              <option value="Краматорськ"></option>
+              <option value="Коломия"></option>
+              <option value="Канів"></option>
+            </datalist>
+          </div>
+
+          <div class="field">
+            <div class="label">Пункт</div>
+            <input id="pointInput" type="text" placeholder="Введіть пункт" />
+          </div>
+
+          <div class="field">
+            <div class="label">Дата</div>
+            <input id="dateInput" type="date" />
+          </div>
+        </div>
+
+        <div id="submitRow" class="submitRow">
+          <button id="btnSubmit" class="btn-submit">Оформити</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3 ==================== -->
+<section id="page3" class="page">
+  <div class="topbar">
+<div class="brand">Synevo <span class="light">Customers Support</span></div>
+    <div class="spacer"></div>
+    <div class="gear">⚙</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div id="btnBack3" class="close" title="Назад">×</div>
+      <div class="panel-title">Оформлення направлення НСЗУ</div>
+    </div>
+
+    <div class="panel-body">
+      <div class="orderHeader">Замовлення</div>
+
+      <div class="orderText" id="orderText">
+        <!-- injected -->
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="center-block" style="margin-bottom:8px;">
+        <div style="font-weight:800;color:#2b4f73;">Послуги у замовленні</div>
+      </div>
+
+      <div id="orderServices">
+        <div class="orderServiceRow">
+          <div class="svc-left">
+            <div class="svc-name">[1080]. Глікований гемоглобін (HbA1c)</div>
+            <button class="info-btn" data-modal="hba1c" aria-label="Інформація">і</button>
+          </div>
+          <div class="svc-price">380 грн.</div>
+        </div>
+
+        <div class="orderServiceRow">
+          <div class="svc-left">
+            <div class="svc-name">[6001]. Взяття крові одноразовими системами</div>
+            <button class="info-btn" data-modal="blood" aria-label="Інформація">і</button>
+          </div>
+          <div class="svc-price">90 грн.</div>
+        </div>
+      </div>
+
+      <div class="actionsRow">
+        <div class="btn-action btn-sms" role="button">▶&nbsp;Відправити СМС</div>
+        <div class="btn-action btn-cancel" role="button">🗑&nbsp;Скасувати замовлення</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODAL ==================== -->
+<div id="modalBackdrop" class="modal-backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <button id="modalClose" class="modal-close" aria-label="Закрити">×</button>
+      <div id="modalTitle">Інформація</div>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  // ===== page switch =====
+  function showPage(id){
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.remove('active');
+    document.getElementById('page3').classList.remove('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ===== page1 table rows =====
+  (function buildRows(){
+    const tb = document.getElementById('tbody');
+    for(let i=0;i<12;i++){
+      const tr = document.createElement('tr');
+      for(let c=0;c<9;c++){
+        const td = document.createElement('td');
+        const inp = document.createElement('input');
+        inp.className = 'cell';
+        td.appendChild(inp);
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  })();
+
+  const onlyDigits = (s) => (s||"").replace(/\D/g,"");
+
+  // ref: XXXX-XXXX-XXXX-XXXX
+  function formatRef(raw){
+    const d = onlyDigits(raw).slice(0,16);
+    const parts = [];
+    for(let i=0;i<d.length;i+=4) parts.push(d.slice(i,i+4));
+    return parts.join("-");
+  }
+
+  // phone: (XXX)- XXX-XX-XX  (10 digits)
+  function formatPhone(raw){
+    const d = onlyDigits(raw).slice(0,10);
+    const a = d.slice(0,3);
+    const b = d.slice(3,6);
+    const c = d.slice(6,8);
+    const e = d.slice(8,10);
+    let out = "";
+    if(a.length) out += "(" + a;
+    if(a.length === 3) out += ")- ";
+    if(b.length) out += b;
+    if(b.length === 3) out += "-";
+    if(c.length) out += c;
+    if(c.length === 2) out += "-";
+    if(e.length) out += e;
+    return out;
+  }
+
+  // date to DD/MM/YYYY
+  function toDDMMYYYY(iso){
+    if(!iso) return "";
+    const [y,m,d] = iso.split("-");
+    return ${d}/${m}/${y};
+  }
+
+  // ===== page1 referral input =====
+  const refInput = document.getElementById("refInput");
+  refInput.addEventListener("input", ()=> refInput.value = formatRef(refInput.value));
+  refInput.addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){
+      e.preventDefault();
+      const digits = onlyDigits(refInput.value);
+      if(digits.length === 16){
+        window.
+__refNumber = formatRef(digits);
+        showPage("page2");
+      }
+    }
+  });
+
+  // ===== page2 =====
+  document.getElementById("btnBack2").addEventListener("click", ()=> showPage("page1"));
+
+  const phoneInput = document.getElementById("phoneInput");
+  phoneInput.addEventListener("input", ()=> phoneInput.value = formatPhone(phoneInput.value));
+
+  const btnCheck = document.getElementById("btnCheck");
+  const lookupBlock = document.getElementById("lookupBlock");
+  const placeBlock = document.getElementById("placeBlock");
+
+  btnCheck.addEventListener("click", ()=>{
+    lookupBlock.classList.add("hidden");    // убрать телефон+кнопку
+    placeBlock.classList.add("show");       // показать город/пункт/дату
+    updateSubmitVisibility();
+  });
+
+  const cityInput = document.getElementById("cityInput");
+  const pointInput = document.getElementById("pointInput");
+  const dateInput  = document.getElementById("dateInput");
+  const submitRow  = document.getElementById("submitRow");
+  const btnSubmit  = document.getElementById("btnSubmit");
+
+  function updateSubmitVisibility(){
+    if(!placeBlock.classList.contains("show")){
+      submitRow.classList.remove("show");
+      return;
+    }
+    const hasCity  = (cityInput.value||"").trim().length > 0;
+    const hasPoint = (pointInput.value||"").trim().length > 0;
+    const hasDate  = (dateInput.value||"").trim().length > 0;
+    submitRow.classList.toggle("show", hasCity && hasPoint && hasDate);
+  }
+
+  ["input","change"].forEach(evt=>{
+    cityInput.addEventListener(evt, updateSubmitVisibility);
+    pointInput.addEventListener(evt, updateSubmitVisibility);
+    dateInput.addEventListener(evt, updateSubmitVisibility);
+  });
+
+  // ===== open page3 on submit =====
+  document.getElementById("btnBack3").addEventListener("click", ()=> showPage("page2"));
+
+  btnSubmit.addEventListener("click", ()=>{
+    // собрать данные
+    const ref = window.__refNumber || "8163-5987-9428-9676";
+    const orderNo = "3302743223";
+    const orderDate = "16.01.2026";
+    const status = "Сплачено";
+
+    const visitDate = toDDMMYYYY(dateInput.value);
+    const city = (cityInput.value||"").trim();
+    const point = (pointInput.value||"").trim();
+
+    const phoneDigits = onlyDigits(phoneInput.value);
+    const phoneUA = phoneDigits ? 380${phoneDigits} : "380689302807";
+
+    document.getElementById("orderText").innerHTML = `
+      За направленням <b>[${ref}]</b> оформлено замовлення <b>[${orderNo}]</b>.
+      Дата оформлення <b>[${orderDate}]</b>. Статус замовлення <b>[${status}]</b>.<br><br>
+      Дата візиту <b>[${visitDate  "03/02/2026"}]</b>, адреса <b>[${city  "Кропивницький"}, ${point || "вулиця Леоніда Каденюка 13"}]</b>,
+      телефон <b>[${phoneUA}]</b>.
+    `;
+
+    showPage("page3");
+  });
+
+  // ===== MODAL: one long document =====
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalClose = document.getElementById("modalClose");
+  const modalBody = document.getElementById("modalBody");
+  const modalTitle = document.getElementById("modalTitle");
+
+  const DOCS = {
+    hba1c: {
+      title: "Д 1080. Глікований гемоглобін (HbA1c)",
+      note: `
+        <p><b>Глікований гемоглобін (HbA1c)</b> дає змогу оцінити середній рівень глюкози в крові за період 2–3 місяці до обстеження вимірюванням відсоткового вмісту HbA1c в крові.</p>
+        <p>Допомагає діагностувати переддіабет і цукровий діабет, контролювати ефективність лікування і мінімізувати ускладнення.</p>
+        <p>Показник слід включити до переліку щорічних лабораторних обстежень, особливо за наявності факторів ризику і симптомів діабету.</p>
+      `,
+      components: `
+        <p>Утворюється в результаті неферментативного приєднання глюкози до гемоглобіну еритроцитів.</p>
+        <p>Відображає середньозважений рівень глюкози в крові протягом попередніх 120 днів.</p>
+        <p>Показники глюкози впродовж попередніх 30 днів значніше впливають на рівень HbA1c.</p>
+<p>Дослідження має бути виконано з використанням методу визначення HbA1c, сертифікованого відповідно до NGSP або IFCC і стандартизованого відповідно до референтних значень, прийнятих у DCCT.</p>
+      `,
+      desc: `
+        <p>Для виключення факторів, що можуть впливати на результати досліджень, рекомендуємо дотримуватися таких правил підготовки:</p>
+        <ul>
+          <li>важливою умовою для лабораторних досліджень є здача крові натще;</li>
+          <li>за 6–12 год до здачі аналізу слід виключити вживання їжі, алкоголю, куріння та обмежити фізичну активність. Допускається вживання питної негазованої води;</li>
+          <li>виключити прийом ліків; якщо відмінити неможливо — проінформувати лабораторію;</li>
+          <li>дітей до 5 років бажано поїти водою (до 150–200 мл протягом 30 хв);</li>
+          <li>для грудних дітей — витримати максимально можливу паузу між годуваннями.</li>
+        </ul>
+      `
+    },
+    blood: {
+      title: "Д 6001. Взяття крові одноразовими системами",
+      note: `
+        <p><b>Взяття крові</b> одноразовими системами — послуга забору біоматеріалу для лабораторних досліджень.</p>
+        <p>Виконується медичним персоналом з дотриманням стандартів безпеки.</p>
+      `,
+      components: `
+        <p>Компоненти: одноразова система забору, витратні матеріали.</p>
+      `,
+      desc: `
+        <p>Рекомендації: дотримуйтесь загальних правил підготовки до аналізів (натще, вода дозволена). За необхідності уточнюйте у лікаря.</p>
+      `
+    }
+  };
+
+  function openDoc(key){
+    const d = DOCS[key] || DOCS.hba1c;
+    modalTitle.textContent = "Інформація";
+    modalBody.innerHTML = `
+      <h2>${d.title}</h2>
+
+      <h3>Примітка</h3>
+      ${d.note}
+
+      <h3>Компоненти</h3>
+      ${d.components}
+
+      <h3>Опис аналізу</h3>
+      ${d.desc}
+    `;
+    modalBody.scrollTop = 0;
+    modalBackdrop.classList.add("open");
+    modalBackdrop.setAttribute("aria-hidden","false");
+  }
+
+  function closeDoc(){
+    modalBackdrop.classList.remove("open");
+    modalBackdrop.setAttribute("aria-hidden","true");
+  }
+
+  document.addEventListener("click", (e)=>{
+    const btn = e.target.closest(".info-btn");
+    if(btn){
+      openDoc(btn.dataset.modal);
+    }
+  });
+
+  modalClose.addEventListener("click", closeDoc);
+  modalBackdrop.addEventListener("click", (e)=>{ if(e.target === modalBackdrop) closeDoc(); });
+  document.addEventListener("keydown", (e)=>{ if(e.key==="Escape" && modalBackdrop.classList.contains("open")) closeDoc(); });
+</script>
+
+</body>
+</html>
